@@ -13,7 +13,7 @@ Task context        → chỉ nạp những gì liên quan
 ## Mặc định trước mọi task
 
 1. Hiểu yêu cầu hiện tại.
-2. Đọc `docs/01-development/ai-development.md`.
+2. Không đọc nguyên `docs/01-development/ai-development.md` trước mọi task; chỉ tra đúng mục cần (phân loại S/M/L, Gate) khi task Medium/Large hoặc chưa rõ quy trình. <!-- File dài, phần lớn là quy trình chung model đã biết; đọc nguyên mỗi task tốn token mà không tăng chất lượng (ETH arXiv 2602.11988). -->
 3. Xác định module/khu vực code bị ảnh hưởng.
 4. Đọc `docs/00-overview/codebase-map.md` khi cần tìm canonical implementation/reuse source.
 5. Đọc `docs/01-development/coding-standards.md` khi task tạo/sửa code.
