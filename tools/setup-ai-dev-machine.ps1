@@ -208,15 +208,26 @@ function Ensure-CodebaseMemoryAutoIndex {
         return
     }
 
-    # Chỉ đặt default cho key chưa tồn tại; giữ nguyên mọi giá trị đã được cấu hình.
     $config = & $Executable config list 2>&1
     $configText = ($config | Out-String)
+    $settingsChanged = $false
+
+    # auto_index luôn tắt: bật thì mỗi session mới tự index lại repo; repo lớn (20k+ file)
+    # hay bị ép index toàn bộ và chiếm gần hết CPU. Repo đã index vẫn được watcher cập nhật.
+    if ($configText -notmatch '(?im)^\s*auto_index\s*[:=]\s*(false|0)\b') {
+        & $Executable config set auto_index false 2>&1 | ForEach-Object { Write-Host $_ }
+        if ($LASTEXITCODE -ne 0) {
+            Add-Result "Codebase Memory auto-index" "FAIL" "Không tắt được auto_index"
+            return
+        }
+        $settingsChanged = $true
+    }
+
+    # Watcher: chỉ đặt default cho key chưa tồn tại; giữ nguyên giá trị đã được cấu hình.
     $defaults = @(
-        @{ Key = "auto_index"; Value = "true" },
         @{ Key = "auto_watch"; Value = "true" },
         @{ Key = "watcher_enabled"; Value = "true" }
     )
-    $settingsChanged = $false
     foreach ($setting in $defaults) {
         $keyPattern = "(?im)^\s*" + [regex]::Escape($setting.Key) + "\s*[:=]"
         if ($configText -match $keyPattern) {
@@ -239,10 +250,10 @@ function Ensure-CodebaseMemoryAutoIndex {
 
     $config = & $Executable config list 2>&1
     $configText = ($config | Out-String)
-    if ($configText -match 'auto_index[^\r\n]*(true|1)' -and
+    if ($configText -match '(?im)^\s*auto_index\s*[:=]\s*(false|0)\b' -and
         $configText -match 'auto_watch[^\r\n]*(true|1)' -and
         $configText -match 'watcher_enabled[^\r\n]*(true|1)') {
-        Add-Result "Codebase Memory auto-index" "PASS" "Đã bật auto_index + auto_watch + watcher_enabled; daemon sẽ tự cập nhật graph."
+        Add-Result "Codebase Memory auto-index" "PASS" "auto_index tắt; auto_watch + watcher_enabled bật: repo đã index tự cập nhật, repo mới index một lần bằng index_repository."
     } else {
         Add-Result "Codebase Memory auto-index" "BLOCKED" "Đã ghi cấu hình nhưng chưa xác minh được cả 3 setting."
     }

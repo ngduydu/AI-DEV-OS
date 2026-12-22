@@ -4,6 +4,17 @@ Các thay đổi đáng chú ý của AI-DEV-OS được ghi lại tại đây.
 
 Dự án vẫn đang được kiểm nghiệm qua usage thực tế; workflow và structure chỉ nên thay đổi khi giúp agent làm task đáng tin cậy hơn.
 
+## 2.8.9 — Tắt Codebase Memory auto_index
+
+### Changed
+
+- Machine setup luôn đặt `auto_index=false`, giữ `auto_watch=true` + `watcher_enabled=true`.
+- Codebase Memory Gate: repo chưa có graph → AI chạy `index_repository` một lần; repo đã index được watcher tự cập nhật.
+
+### Fixed
+
+- `auto_index=true` làm mỗi session mới index lại repo; repo lớn (20k+ file stored procedure) bị ép index toàn bộ (`semantic_manifest_changed`), 16 luồng chiếm gần hết CPU, nhiều session song song thì lặp liên tục.
+
 ## 2.8.8 — Self-managing Codebase Memory index
 
 ### Changed

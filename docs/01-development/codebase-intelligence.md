@@ -74,24 +74,21 @@ UI là công cụ khám phá/review, không thay code review hoặc source.
 
 Không auto-index mọi repository trên máy.
 
-AI-DEV-OS chuẩn hóa profile tự động ở trên để developer không phải quản lý index thủ công.
-
-### Profile tự động — khuyến nghị
-
-AI-DEV-OS mặc định bật cơ chế tự quản lý index:
+### Profile chuẩn — khuyến nghị
 
 ~~~text
-auto_index = true
+auto_index = false
 auto_watch = true
 watcher_enabled = true
 ~~~
 
 Ý nghĩa:
 
-- repo chưa có graph sẽ được tự index khi Codebase Memory cần làm việc với repo;
-- watcher theo dõi thay đổi source và tự cập nhật graph;
-- developer/AI **không phải nhớ chạy index/re-index thủ công** sau mỗi lần tạo/sửa code;
-- graph vẫn chỉ là bản đồ; source/test thật là ground truth.
+- **repo chưa có graph:** AI chạy `index_repository` **một lần** cho repo của task (Codebase Memory Gate bước 4);
+- **repo đã có graph:** watcher theo dõi thay đổi và tự cập nhật graph; developer/AI **không phải nhớ re-index** sau mỗi lần tạo/sửa code;
+- graph vẫn chỉ là bản đồ; source/test thật là ground truth. Graph thiếu/lệch so với source → tin source, rồi re-index repo đó.
+
+Vì sao **không** bật `auto_index`: bật thì mỗi session mới tự index lại repo. Repo lớn (20k+ file, ví dụ thư mục stored procedure) hay bị ép index toàn bộ (`incremental.force_full reason=semantic_manifest_changed`), 16 luồng chiếm gần hết CPU vài phút; nhiều session song song thì lặp lại liên tục. Watcher đã đủ giữ graph mới.
 
 Kiểm tra config:
 
@@ -99,14 +96,13 @@ Kiểm tra config:
 codebase-memory-mcp config list
 ~~~
 
-Chỉ cần index/re-index thủ công khi troubleshooting, recovery hoặc muốn ép cập nhật ngay.
+`tools/setup-ai-dev-machine.ps1` tự đặt profile này (luôn tắt `auto_index`, chỉ bổ sung watcher nếu chưa có).
 
 ### Profile ít tài nguyên
 
 Máy yếu hoặc làm nhiều repo song song:
 
 ~~~powershell
-codebase-memory-mcp config set auto_index false
 codebase-memory-mcp config set auto_watch false
 ~~~
 
