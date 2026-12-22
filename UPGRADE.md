@@ -456,6 +456,16 @@ Product repo đang ở 2.8.7 hoặc cũ hơn chạy:
 
 Updater phải preserve project knowledge và cập nhật framework-owned instruction/skills theo ownership contract.
 
+## 2.8.9 — Tắt Codebase Memory auto_index
+
+Khi nâng project repository lên 2.8.9:
+
+- Chạy `/update-ai-dev-os` để nhận Codebase Memory Gate mới.
+- Trên mỗi máy dev, chạy lại `tools/setup-ai-dev-machine.ps1` một lần (hoặc `codebase-memory-mcp config set auto_index false`).
+- Repo chưa có graph: AI chạy `index_repository` một lần; repo đã index được watcher tự cập nhật, không cần re-index sau mỗi lần sửa code.
+
+Verification: `codebase-memory-mcp config list` có `auto_index = false`, `auto_watch = true`, `watcher_enabled = true`.
+
 ## 2.8.8 — Self-managing Codebase Memory index
 
 Khi nâng project repository lên 2.8.8:

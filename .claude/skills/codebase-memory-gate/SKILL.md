@@ -1,6 +1,6 @@
 ---
 name: codebase-memory-gate
-description: Mandatory structural codebase discovery before any code task. Use codebase-memory-mcp to check MCP connectivity/coverage and query symbols, architecture, relationships, or impact before source search/read. Let the configured auto-index/auto-watch prepare the graph in the normal workflow.
+description: Mandatory structural codebase discovery before any code task. Use codebase-memory-mcp to check MCP connectivity/coverage and query symbols, architecture, relationships, or impact before source search/read. If the repo has no graph yet, run index_repository once; the watcher keeps indexed repos fresh.
 ---
 
 # Codebase Memory Gate
@@ -11,8 +11,8 @@ description: Mandatory structural codebase discovery before any code task. Use c
 
 1. Xác định absolute repository root.
 2. Kiểm tra `codebase-memory-mcp` đã Connected.
-3. Kiểm tra MCP đã Connected và cơ chế auto-index/auto-watch đang sẵn sàng; graph coverage sẽ được tự chuẩn bị trong workflow bình thường.
-4. Nếu graph chưa sẵn sàng, chờ/kiểm tra auto-index; chỉ dùng `index_repository` thủ công khi troubleshooting, recovery hoặc force refresh.
+3. Kiểm tra repo đã có graph (`list_projects`). Repo đã index thì watcher (`auto_watch`) tự cập nhật theo thay đổi, không cần re-index sau mỗi lần sửa code.
+4. Repo chưa có graph → chạy `index_repository` **một lần** cho đúng repo của task rồi chờ xong. `auto_index` cố ý tắt (tránh index lại mỗi session làm đầy CPU). Graph thiếu/lệch so với source → tin source, rồi `index_repository` lại repo đó.
 5. Query graph phù hợp với task, tối thiểu một query trước khi dùng `rg`/`ast-grep` để lần theo code.
 6. Dùng graph để định vị area/symbol/file/relationship/impact.
 7. Đọc source và test thật để xác minh graph evidence.

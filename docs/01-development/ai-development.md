@@ -125,8 +125,8 @@ Trước khi inspect source theo kiểu lần mò, trước khi chạy `rg`/`ast
 ```text
 Task
 → xác định project root
-→ kiểm tra codebase-memory đã Connected + auto-index/watcher hoạt động
-→ để Codebase Memory tự index nếu repo chưa có graph
+→ kiểm tra codebase-memory đã Connected + watcher hoạt động
+→ repo chưa có graph thì chạy index_repository một lần
 → query graph theo task
 → lấy symbol/file/relationship/impact liên quan
 → đọc source + test thật để xác minh
@@ -144,16 +144,16 @@ Tối thiểu phải có một query graph phù hợp với task, ưu tiên:
 
 ### Index / connection failure
 
-Nếu repo chưa có graph, **không yêu cầu developer/AI index thủ công trong workflow bình thường**. Với cấu hình chuẩn `auto_index=true`, Codebase Memory tự khởi tạo index khi cần.
+Nếu repo chưa có graph, AI chạy `index_repository` **một lần** cho repo của task. Cấu hình chuẩn tắt `auto_index` (bật thì mỗi session index lại, repo lớn chiếm gần hết CPU); repo đã index được watcher tự cập nhật, không cần re-index sau mỗi lần sửa code.
 
 ```text
 Codebase Memory
-→ auto-index repo nếu cần
+→ index_repository một lần nếu repo chưa có graph
 → chờ graph usable
 → query graph
 ```
 
-Nếu MCP chưa Connected, auto-index/watcher không hoạt động, hoặc coverage không đủ:
+Nếu MCP chưa Connected, index_repository/watcher không hoạt động, hoặc coverage không đủ:
 
 ```text
 Codebase Memory Gate = BLOCKED

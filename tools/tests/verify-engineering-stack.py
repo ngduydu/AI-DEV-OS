@@ -20,8 +20,8 @@ def main() -> None:
 
     version = (root / ".ai-dev-os" / "VERSION").read_text(encoding="utf-8").strip()
     manifest = json.loads((root / ".ai-dev-os" / "manifest.json").read_text(encoding="utf-8"))
-    if version != "2.8.8":
-        fail(f"expected 2.8.8, got {version!r}")
+    if version != "2.8.9":
+        fail(f"expected 2.8.9, got {version!r}")
     if manifest.get("framework_version") != version:
         fail("manifest version mismatch")
 
@@ -41,8 +41,8 @@ def main() -> None:
         "dependency project đang có",
         "shape-task",
         "decision-tree interview",
-        "auto-index/watcher",
-        "không yêu cầu developer/AI index thủ công",
+        "watcher hoạt động",
+        "chạy `index_repository` **một lần**",
     ]:
         require(task, needle, "task execution")
 
@@ -76,7 +76,6 @@ def main() -> None:
         "auto_index = false",
         "auto_watch",
         "watcher_enabled",
-        "auto_index = true",
         "Profile ít tài nguyên",
     ]:
         require(codebase, needle, "codebase intelligence")
@@ -105,7 +104,7 @@ def main() -> None:
         "mattpocock-skills",
         "Ensure-UserPathEntry",
         "Chưa cấu hình database/project",
-        '@{ Key = "auto_index"; Value = "true" }',
+        "config set auto_index false",
         '@{ Key = "auto_watch"; Value = "true" }',
         '@{ Key = "watcher_enabled"; Value = "true" }',
         "if ($settingsChanged)",
@@ -114,6 +113,9 @@ def main() -> None:
         "Đã có updater/apply skill; giữ nguyên, không ghi đè.",
     ]:
         require(setup, needle, "machine setup")
+
+    if '"auto_index"; Value = "true"' in setup:
+        fail("machine setup must not enable auto_index")
 
     if "winget upgrade" in setup or "uv tool install --upgrade" in setup or "dotnet tool update --global Microsoft.DataApiBuilder" in setup:
         fail("machine setup must not update already-installed tools")
@@ -158,7 +160,7 @@ def main() -> None:
     if args != expected:
         fail(f"SQL MCP template args differ: {args!r}")
 
-    print("PASS: AI engineering stack 2.8.8 contract")
+    print("PASS: AI engineering stack 2.8.9 contract")
 
 
 if __name__ == "__main__":
